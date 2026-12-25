@@ -6,7 +6,7 @@ const spinButton = document.getElementById("spin");
 const balanceElement = document.getElementById("balance");
 
 
-let balance = 25;
+let balance = 15;
 
 const spinCost = 1;
 const winPrize = 7;
