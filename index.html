@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Slot Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="game">
+
+        <!-- Верхняя часть автомата -->
+        <div class="game-header">
+            <h1>🎰 SLOT MACHINE</h1>
+            <button id="rulesButton" title="Правила игры">?</button>
+        </div>
+
+        <!-- Блок барабанов -->
+        <div class="machine-section">
+
+            <div class="machine">
+
+                <div class="reel">🍒</div>
+                <div class="reel">🍋</div>
+                <div class="reel">🍉</div>
+
+            </div>
+
+            <div class="machine-light"></div>
+
+
+
+        <!-- Нижняя панель управления -->
+        <div class="control-panel">
+
+            <div class="balance-panel">
+                <span class="balance-label">ВАШ БАЛАНС</span>
+                <div class="balance-value">
+                    <span id="balance">25</span>
+                    <span>⭐</span>
+                </div>
+            </div>
+
+            <div class="button-base">
+                <button id="spin">
+                    <span class="spin-text">КРУТИТЬ</span>
+                </button>
+            </div>
+
+            <div class="panel-decoration">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Окно правил -->
+    <div id="rulesModal" class="rules-modal">
+
+        <div class="rules-content">
+
+            <button id="closeRules" class="close-rules">×</button>
+
+            <h2>📖 ПРАВИЛА ИГРЫ</h2>
+
+            <div class="rule-item">
+                <span>⭐ ⭐ ⭐</span>
+                <strong>+10 ⭐</strong>
+                <small>СУПЕР ДЖЕКПОТ</small>
+            </div>
+
+            <div class="rule-item">
+                <span>7️⃣ 7️⃣ 7️⃣</span>
+                <strong>+7 ⭐</strong>
+                <small>ДЖЕКПОТ</small>
+            </div>
+
+            <div class="rule-item">
+                <span>🍒 🍒 🍒</span>
+                <strong>+5 ⭐</strong>
+            </div>
+
+            <div class="rule-item">
+                <span>🍋 🍋 🍋</span>
+                <strong>+5 ⭐</strong>
+            </div>
+
+            <div class="rule-item">
+                <span>🍉 🍉 🍉</span>
+                <strong>+5 ⭐</strong>
+            </div>
+
+            <div class="rule-item pair-rule">
+                <span>Любые 2 одинаковых символа</span>
+                <strong>+2 ⭐</strong>
+            </div>
+
+            <p class="rules-note">
+                Выигрыши не суммируются.
+                При выпадении трех одинаковых символов
+                начисляется только основной приз.
+            </p>
+
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
