@@ -33,7 +33,7 @@ async function loadPlayer() {
         }
 
         const { data, error } = await supabaseClient.functions.invoke(
-            "game",
+            "hyper-task",
             {
                 body: { initData }
             }
