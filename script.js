@@ -1,12 +1,63 @@
 
 const symbols = ["🍒", "🍋", "🍉", "⭐", "7️⃣"];
 
+// Подключение Supabase
+const SUPABASE_URL = "https://knmacldhlidookjgieip.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_OcfvpDsxGupR6Z1qq7h22w_H3Z6bI9C";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+// Подключение Telegram
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
 const reels = document.querySelectorAll(".reel");
 const spinButton = document.getElementById("spin");
 const balanceElement = document.getElementById("balance");
 
 
-let balance = 15;
+let balance = 0;
+spinButton.disabled = true;
+
+async function loadPlayer() {
+    try {
+        const initData = tg.initData;
+
+        if (!initData) {
+            throw new Error("Открой игру через Telegram");
+        }
+
+        const { data, error } = await supabaseClient.functions.invoke(
+            "game",
+            {
+                body: { initData }
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data || !data.success) {
+            throw new Error(data?.error || "Ошибка загрузки игрока");
+        }
+
+        balance = data.player.bonus_balance + data.player.main_balance;
+
+        balanceElement.textContent = balance;
+
+        updateButtonState();
+
+        console.log("Игрок загружен:", data.player);
+
+    } catch (error) {
+        console.error("Ошибка загрузки:", error);
+        alert("Не удалось загрузить профиль: " + error.message);
+    }
+}
 
 const spinCost = 1;
 const winPrize = 7;
@@ -206,3 +257,6 @@ rulesModal.addEventListener("click", (event) => {
         rulesModal.classList.remove("active");
     }
 });
+
+// Загружаем игрока при запуске игры
+loadPlayer();
