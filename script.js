@@ -32,12 +32,12 @@ async function loadPlayer() {
             throw new Error("Открой игру через Telegram");
         }
 
-        const { data, error } = await supabaseClient.functions.invoke(
-            "hyper-task",
-            {
-                body: { initData }
-            }
-        );
+const { data, error } = await supabaseClient.functions.invoke(
+    "hyper-task",
+    {
+        body: { initData }
+    }
+);
 
         if (error) throw error;
 
