@@ -32,23 +32,14 @@ async function loadPlayer() {
             throw new Error("Открой игру через Telegram");
         }
 
-const response = await fetch(
-    `${SUPABASE_URL}/functions/v1/hyper-task`,
-    {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_KEY
-        },
-        body: JSON.stringify({ initData })
-    }
-);
+        const { data, error } = await supabaseClient.functions.invoke(
+            "hyper-task",
+            {
+                body: { initData }
+            }
+        );
 
-const data = await response.json();
-
-if (!response.ok) {
-    throw new Error(data.error || data.message || `Ошибка HTTP ${response.status}`);
-}
+        if (error) throw error;
 
         if (!data || !data.success) {
             throw new Error(data?.error || "Ошибка загрузки игрока");
