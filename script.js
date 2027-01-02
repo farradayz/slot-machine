@@ -176,65 +176,68 @@ function spinReel(reel, result, index) {
     });
 }
 
-// Запуск игры
+// Запуск игры с сохранением баланса на сервере
 spinButton.addEventListener("click", async function () {
+  if (balance < spinCost) {
+    alert("Недостаточно звезд!");
+    return;
+  }
 
-    if (balance < spinCost) {
-        alert("Недостаточно звезд!");
-        return;
-    }
+  spinButton.disabled = true;
 
-    balance -= spinCost;
-    balanceElement.textContent = balance;
-
-    spinButton.disabled = true;
-
-
-    const results = getSpinResult();
-
-    // Запускаем все барабаны одновременно
-    await Promise.all(
-        Array.from(reels).map((reel, index) =>
-            spinReel(reel, results[index], index)
-        )
+  try {
+    const { data, error } = await supabaseClient.functions.invoke(
+      "hyper-task",
+      {
+        body: {
+          initData: tg.initData,
+          action: "spin",
+        },
+      }
     );
 
+    if (error) throw error;
 
-    // Проверяем выигрыш
-    const isSuperJackpot = results.every(s => s === "⭐");
-
-    const isJackpot = results.every(s => s === "7️⃣");
-
-    const isFruitWin =
-        results.every(s => s === "🍒") ||
-        results.every(s => s === "🍋") ||
-        results.every(s => s === "🍉");
-
-    const hasPair =
-        results[0] === results[1] ||
-        results[0] === results[2] ||
-        results[1] === results[2];
-
-    if (isSuperJackpot) {
-        balance += 10;
-        alert("🌟 СУПЕР ДЖЕКПОТ! +10 ⭐");
-
-    } else if (isJackpot) {
-        balance += 7;
-        alert("🎰 ДЖЕКПОТ! +7 ⭐");
-
-    } else if (isFruitWin) {
-        balance += 5;
-        alert("🎉 ТРИ ОДИНАКОВЫХ СИМВОЛА! +5 ⭐");
-
-    } else if (hasPair) {
-        balance += 2;
-        alert("⭐ ПАРА ОДИНАКОВЫХ СИМВОЛОВ! +2 ⭐");
+    if (!data || !data.success) {
+      throw new Error(data?.error || "Не удалось выполнить вращение");
     }
+
+    const results = data.results;
+
+    // Показываем результат на барабанах
+    await Promise.all(
+      Array.from(reels).map((reel, index) =>
+        spinReel(reel, results[index], index)
+      )
+    );
+
+    // Получаем сохранённый баланс с сервера
+    balance =
+      Number(data.player.bonus_balance) +
+      Number(data.player.main_balance);
 
     balanceElement.textContent = balance;
 
+    if (data.prize === 10) {
+      alert("🌟 СУПЕР ДЖЕКПОТ! +10 ⭐");
+    } else if (data.prize === 7) {
+      alert("🎰 ДЖЕКПОТ! +7 ⭐");
+    } else if (data.prize === 5) {
+      alert("🎉 ТРИ ОДИНАКОВЫХ СИМВОЛА! +5 ⭐");
+    } else if (data.prize === 2) {
+      alert("⭐ ПАРА ОДИНАКОВЫХ СИМВОЛОВ! +2 ⭐");
+    }
+
+  } catch (error) {
+    console.error("Ошибка вращения:", error);
+    alert("Не удалось выполнить вращение: " + error.message);
+
+    // Обновляем баланс из базы после ошибки
+    await loadPlayer();
+
+  } finally {
     updateButtonState();
+  }
 });
 
 updateButtonState();
