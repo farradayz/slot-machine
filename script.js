@@ -45,7 +45,9 @@ async function loadPlayer() {
             throw new Error(data?.error || "Ошибка загрузки игрока");
         }
 
-        balance = data.player.bonus_balance + data.player.main_balance;
+        balance =
+    Number(data.player.bonus_balance) +
+    Number(data.player.main_balance);
 
         balanceElement.textContent = balance;
 
